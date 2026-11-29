@@ -1,4 +1,5 @@
 version: 2.1
+
 jobs:
   build:
     docker:
@@ -8,7 +9,13 @@ jobs:
       - run:
           name: dependencies
           command: |
-            sudo apt-get update -y && sudo apt-get install -y \
+            sudo sed -i 's|http://archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g; s|http://security.ubuntu.com/ubuntu|https://security.ubuntu.com/ubuntu|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            for i in 1 2 3; do
+              sudo apt-get update -y && break
+              echo "apt-get update attempt $i failed, retrying..."
+              sleep 5
+            done
+            sudo apt-get install -y \
               automake \
               libasound2t64 \
               libatk1.0-0t64 \
